@@ -1,0 +1,12 @@
+{
+  "contas": [
+    { "id": 1, "nome": "Conta de luz", "valor": "180,00 R$", "vencimento": "05/11/2026", "status": "pendente" },
+    { "id": 2, "nome": "Internet", "valor": "99,00 R$", "vencimento": "10/11/2026", "status": "pendente" },
+    { "id": 3, "nome": "Água", "valor": "85,50 R$", "vencimento": "12/11/2026", "status": "pendente" },
+    { "id": 4, "nome": "Cartão de Crédito", "valor": "480,00 R$", "vencimento": "15/11/2026", "status": "pendente" },
+    { "id": 5, "nome": "Aluguel", "valor": "1.200,00 R$", "vencimento": "05/12/2026", "status": "pendente" },
+    { "id": 6, "nome": "Condomínio", "valor": "450,00 R$", "vencimento": "28/10/2026", "status": "pendente" },
+    { "id": 7, "nome": "Plano de saúde", "valor": "320,00 R$", "vencimento": "25/10/2026", "status": "paga" },
+    { "id": 8, "nome": "Streaming", "valor": "39,90 R$", "vencimento": "08/11/2026", "status": "paga" }
+  ]
+}

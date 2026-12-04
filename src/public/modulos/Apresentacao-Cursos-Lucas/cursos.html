@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursos Financeiros — Finanças++</title>
+  <link rel="stylesheet" href="./style_cursos.css">
+  <script src="./cursos.js" defer></script>
+</head>
+<body>
+
+  <main>
+    <!-- Título da Seção -->
+    <header class="secao-titulo">
+      <h2>Cursos financeiros</h2>
+      <p>Aprenda no seu ritmo</p>
+    </header>
+
+    <!-- Barra de Pesquisa, Filtro por Categoria e Ordenação (Padrão Sprint 1) -->
+    <section id="filtros-cursos" aria-label="Filtros e pesquisa de cursos">
+      <div id="filtros">
+        <label for="busca-cursos">Pesquisar</label>
+        <div class="campo-busca-icone">
+          <svg class="icone-busca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="busca-cursos" placeholder="Título, descrição ou categoria" autocomplete="off">
+        </div>
+
+        <label for="filtro-categoria">Categoria</label>
+        <select id="filtro-categoria"></select>
+
+        <label for="ordenacao-cursos">Ordenar por</label>
+        <select id="ordenacao-cursos">
+          <option value="padrao">Destaques</option>
+          <option value="titulo-asc">Título: A a Z</option>
+          <option value="titulo-desc">Título: Z a A</option>
+          <option value="progresso-desc">Maior progresso</option>
+          <option value="progresso-asc">Menor progresso</option>
+        </select>
+
+        <button type="button" id="btn-limpar-filtros">Limpar pesquisa, filtro e ordenação</button>
+        <button type="button" id="btn-restaurar-cursos">Restaurar exemplos</button>
+      </div>
+    </section>
+
+    <!-- Área de Exibição dos Cursos -->
+    <section id="area-cursos" aria-label="Lista de cursos disponíveis">
+      <p id="contagem-cursos" aria-live="polite"></p>
+      <p id="msg-vazio-cursos" hidden>Nenhum curso encontrado para a pesquisa e o filtro atuais.</p>
+      
+      <div id="lista-cards-cursos">
+        <!-- Cards gerados via cursos.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegação Inferior Padronizada (Wireframe Finanças+) -->
+  <nav id="navegacao" aria-label="Navegação principal">
+    <a href="./inicio.html">Início</a>
+    <a href="./planejamento.html">Planejamento</a>
+    <a href="./metas.html">Metas</a>
+    <a href="./cursos.html" aria-current="page">Cursos</a>
+    <a href="./perfil.html">Perfil</a>
+  </nav>
+
+</body>
+</html>

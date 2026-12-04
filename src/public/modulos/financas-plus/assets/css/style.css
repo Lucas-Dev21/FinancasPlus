@@ -1,0 +1,1619 @@
+/* ==========================================================================
+   FINANÇAS+ — CSS ÚNICO DA APLICAÇÃO
+   Junta e padroniza os estilos de todas as sprints.
+
+   Organização:
+     1. Variáveis (cores, medidas, fonte)
+     2. Base e acessibilidade
+     3. Estrutura da tela (.app, cabeçalho, página, menu inferior)
+     4. Componentes comuns (botões, campos, cards, etiquetas, barras,
+        estados vazios, tabela, avisos, diálogos)
+     5. Estilos específicos de cada tela
+     6. Responsividade
+
+   Observação: algumas classes têm nomes diferentes em cada sprint
+   (ex.: .card, .meta-cartao, .goal-card). Elas foram agrupadas no mesmo
+   seletor para ficarem iguais sem precisar mexer no JavaScript.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. VARIÁVEIS
+   ========================================================================== */
+:root {
+  --fundo-externo: #e6e6e6;   /* fora da coluna do app (só aparece no computador) */
+  --fundo: #f7f7f7;
+  --cartao: #ffffff;
+  --cartao-suave: #fafafa;
+  --borda: #e0e0e0;
+  --borda-forte: #bdbdbd;
+  --texto: #111111;
+  --texto-suave: #666666;
+  --placeholder: #9a9a9a;
+  --trilho: #e8e8e8;          /* fundo das barras de progresso */
+  --preenchimento: #2b2b2b;   /* parte preenchida das barras */
+  --hover: #ececec;
+  --erro: #c62828;
+  --erro-fundo: #fdeaea;
+  --sucesso: #1b7f3b;
+  --sucesso-fundo: #eff7f1;
+
+  --raio-cartao: 14px;
+  --raio-botao: 12px;
+  --raio-pequeno: 8px;
+
+  --largura: 430px;           /* largura máxima da coluna (padrão mobile) */
+  --lateral: 20px;            /* espaçamento lateral do conteúdo */
+  --altura-nav: 64px;
+
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --foco: 0 0 0 3px rgba(17, 17, 17, 0.12);
+}
+
+
+/* ==========================================================================
+   2. BASE E ACESSIBILIDADE
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--fundo-externo);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo-externo);
+  color: var(--texto);
+  font: 16px/1.4 var(--fonte);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(17, 17, 17, 0.35);
+  outline-offset: 2px;
+}
+
+/* Texto visível apenas para leitores de tela */
+.sr-only,
+.oculto,
+#titulo-resumo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+}
+
+
+/* ==========================================================================
+   3. ESTRUTURA DA TELA
+   Todas as páginas seguem o mesmo esqueleto:
+   <div class="app">
+     <header class="cabecalho">...</header>
+     <main class="pagina">...</main>
+     <nav class="navegacao-inferior">...</nav>
+   </div>
+   ========================================================================== */
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--largura);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--fundo);
+}
+
+/* ---------- Cabeçalho ---------- */
+.cabecalho {
+  padding: 24px var(--lateral) 0;
+}
+
+.cabecalho-secao {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.cabecalho-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cabecalho-titulo {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+
+.cabecalho-subtitulo {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+/* Botão de voltar (seta) ao lado do título */
+.voltar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.voltar:hover,
+.voltar:focus-visible {
+  background: var(--hover);
+}
+
+.cabecalho-linha .voltar + .cabecalho-titulo {
+  flex: 1;
+}
+
+/* ---------- Conteúdo ---------- */
+.pagina {
+  flex: 1;
+  padding: 18px var(--lateral) 28px;
+}
+
+.subtitulo,
+.secao-titulo {
+  margin: 26px 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.secao {
+  margin: 0 0 24px;
+}
+
+.secao-cabecalho {
+  margin: 0 0 12px;
+}
+
+.secao-cabecalho .secao-titulo {
+  margin: 0;
+}
+
+.secao-descricao {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.nota {
+  margin: 18px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+/* ---------- Menu inferior (igual em todas as telas) ---------- */
+.navegacao-inferior {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-shrink: 0;
+  height: calc(var(--altura-nav) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--borda);
+  background: var(--cartao);
+}
+
+.nav-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 1px;
+  color: var(--texto-suave);
+  font-size: 10px;
+  letter-spacing: -0.2px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-icone {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-item:hover,
+.nav-item.ativo {
+  color: var(--texto);
+}
+
+.nav-item.ativo {
+  font-weight: 700;
+}
+
+
+/* ==========================================================================
+   4. COMPONENTES COMUNS
+   ========================================================================== */
+
+/* ---------- Botão secundário (contorno) ----------
+   .botao (Cursos-admin, Planejamento, Cursos), .botao-secundario (Metas) */
+.botao,
+.botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-botao);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+}
+
+.botao:hover,
+.botao-secundario:hover {
+  border-color: var(--texto);
+}
+
+.botao-largo {
+  display: flex;
+  width: 100%;
+}
+
+/* ---------- Botão principal (preto) ----------
+   .botao-principal (todas), .create-button (Metas-CRUD), .btn-ver-curso (Cursos) */
+.botao-principal,
+.create-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--texto);
+  border-radius: var(--raio-botao);
+  background: var(--texto);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.05s;
+}
+
+.botao-principal:hover,
+.create-button:hover {
+  background: #2e2e2e;
+  border-color: #2e2e2e;
+}
+
+.botao:active,
+.botao-secundario:active,
+.botao-principal:active,
+.create-button:active,
+.btn-ver-curso:active {
+  transform: scale(0.98);
+}
+
+.botao:disabled,
+.botao-principal:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Espaço acima do botão principal quando ele fecha uma seção/formulário */
+.pagina > .botao-principal,
+.pagina > .create-button,
+.pagina form > .botao-principal,
+#lancamentos > .botao-principal {
+  margin-top: 18px;
+}
+
+/* Variações */
+.botao-perigo {
+  border-color: #e3bcbc;
+  color: var(--erro);
+}
+
+.botao-perigo:hover {
+  border-color: var(--erro);
+  background: var(--erro-fundo);
+}
+
+.botao-menor {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Botão com aparência de link (ações discretas) */
+.botao-link,
+.botao-detalhes,
+.details-button {
+  min-height: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.botao-link:hover,
+.botao-detalhes:hover,
+.details-button:hover {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
+.botoes-formulario {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.botoes-formulario > * {
+  flex: 1;
+}
+
+/* ---------- Campos de formulário ----------
+   Padrão: rótulo em cima, campo com borda embaixo.
+   <div class="campo"><label>...</label><input class="input"></div> */
+.campo {
+  display: block;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+
+.campo > label,
+.rotulo,
+.rotulo-select {
+  display: block;
+  margin: 0 0 6px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.input,
+.select,
+.textarea,
+.input-busca,
+.campo input,
+.campo select,
+.campo textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-botao);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 16px;            /* 16px evita o zoom automático no iPhone */
+  line-height: 1.4;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.textarea,
+.campo textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.input::placeholder,
+.textarea::placeholder,
+.input-busca::placeholder,
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: var(--placeholder);
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover,
+.input-busca:hover,
+.campo input:hover,
+.campo select:hover,
+.campo textarea:hover {
+  border-color: var(--borda-forte);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus,
+.input-busca:focus,
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  border-color: var(--texto);
+  box-shadow: var(--foco);
+  outline: none;
+}
+
+/* Seta própria nos selects (fica igual em todos os navegadores) */
+.select,
+.campo select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+/* Campo com erro */
+.campo.invalido input,
+.campo.invalido select,
+.campo.invalido textarea {
+  border-color: var(--erro);
+}
+
+.erro {
+  margin: 6px 4px 0;
+  font-size: 13px;
+  color: var(--erro);
+}
+
+.erro:empty {
+  display: none;
+}
+
+.ajuda {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+/* Grupo de campo + mensagem de erro (Gastos-CRUD) */
+.grupo {
+  margin-bottom: 14px;
+}
+
+.grupo .campo {
+  margin-bottom: 0;
+}
+
+/* Duas colunas lado a lado */
+.linha,
+.controles-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.linha > *,
+.controles-linha > * {
+  min-width: 0;
+}
+
+/* Bloco de busca/filtros/ordenação */
+.controles {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.controles .campo,
+.controles .controles-linha {
+  margin: 0;
+}
+
+.controles .botao {
+  width: 100%;
+}
+
+/* Busca com ícone de lupa */
+.campo-busca-icone {
+  position: relative;
+}
+
+.icone-busca {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  stroke: var(--texto-suave);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.campo-busca-icone input {
+  padding-left: 42px;
+}
+
+/* ---------- Cards ----------
+   .card (Contas), .meta-cartao (Metas), .goal-card (Metas-CRUD),
+   .curso (Cursos-admin), .card-curso (Cursos), #lista-lancamentos li (Planejamento),
+   .painel (Cursos-admin), .resumo (Gastos/Contas), #resumo article (Planejamento) */
+.card,
+.meta-cartao,
+.goal-card,
+.curso,
+.card-curso,
+.painel,
+.resumo,
+.atalho,
+#lista-lancamentos li,
+#resumo article {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+}
+
+.card,
+.meta-cartao,
+.goal-card,
+.curso,
+.card-curso,
+.painel,
+#lista-lancamentos li {
+  padding: 16px;
+}
+
+.meta-cartao:hover,
+.goal-card:hover,
+.card-curso:hover {
+  border-color: var(--borda-forte);
+}
+
+/* Listas de cards */
+.lista,
+.lista-metas,
+.lista-cursos,
+.goals,
+#lista-cards-cursos,
+#lista-lancamentos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-metas:empty {
+  display: none;
+}
+
+/* Título e textos dentro dos cards */
+.card-nome,
+.meta-nome,
+.goal-heading h2,
+.curso-nome,
+.card-conteudo h3,
+#lista-lancamentos strong {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.card-detalhe,
+.meta-valores,
+.amount,
+.curso-descricao,
+.card-conteudo p,
+#lista-lancamentos li span {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--texto-suave);
+}
+
+/* Resumo com valor em destaque */
+.resumo {
+  padding: 16px 20px;
+}
+
+.resumo span {
+  display: block;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.resumo strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.resumo small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+/* ---------- Etiquetas (pílulas) ----------
+   .etiqueta (Contas, Cursos-admin), .meta-etiqueta (Metas) */
+.etiqueta,
+.meta-etiqueta {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: #f2f2f2;
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.etiqueta.vermelha {
+  border-color: #f1c6c6;
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.etiqueta.publicado {
+  border-color: #b9d4c2;
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+}
+
+/* ---------- Barras de progresso ----------
+   .barra (Contas, Metas), .progress-track (Metas-CRUD), .barra-progresso (Cursos) */
+.barra,
+.progress-track,
+.barra-progresso {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--trilho);
+}
+
+.barra-preenchida,
+.barra-preenchimento,
+.progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--preenchimento);
+  transition: width 0.3s ease;
+}
+
+/* Linha com barra + porcentagem */
+.meta-progresso,
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.meta-progresso .barra,
+.progress-row .progress-track {
+  flex: 1;
+}
+
+.percentual,
+.percentage {
+  min-width: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Rodapé de card: prazo à esquerda, ação à direita */
+.meta-rodape,
+.goal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.meta-rodape .botao-detalhes,
+.goal-footer .goal-acoes {
+  margin-right: -8px;
+}
+
+/* Botão "Excluir" nos cards de Gerenciar metas */
+.goal-acoes {
+  display: flex;
+  gap: 4px;
+}
+
+.delete-button:hover {
+  color: var(--erro);
+}
+
+/* ---------- Estados vazios / sem resultado ----------
+   .vazio (Gastos, Contas, Cursos-admin, Metas-CRUD), .estado (Metas),
+   #msg-vazio (Planejamento), #msg-vazio-cursos (Cursos) */
+.vazio,
+.estado,
+#msg-vazio,
+#msg-vazio-cursos {
+  margin: 16px 0 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--borda-forte);
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  color: var(--texto-suave);
+  font-size: 14px;
+  text-align: center;
+  list-style: none;
+}
+
+.estado-titulo {
+  margin: 0;
+  font-size: 16px;
+  color: var(--texto);
+}
+
+.estado-texto {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.estado .botao-secundario {
+  margin-top: 16px;
+}
+
+/* Contagem de resultados ("3 de 12 exibidos") */
+.contagem,
+#contagem-lancamentos,
+#contagem-cursos {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+/* ---------- Tabela ---------- */
+.tabela {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  font-size: 14px;
+}
+
+.tabela th {
+  padding: 10px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--cartao-suave);
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.tabela td {
+  padding: 10px;
+  border-bottom: 1px solid #eeeeee;
+  vertical-align: middle;
+}
+
+.tabela td {
+  overflow-wrap: anywhere;
+}
+
+/* Coluna de data dos gastos não quebra no meio ("10/11") */
+#tabela-gastos td:first-child {
+  white-space: nowrap;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabela .direita {
+  text-align: right;
+}
+
+.tabela .acoes {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tabela .celula-desc strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tabela .celula-desc small {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.tabela .celula-valor {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Botões pequenos de ícone (editar / excluir) */
+.acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 17px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acao:hover {
+  background: var(--hover);
+  color: var(--texto);
+}
+
+.acao.excluir:hover {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+/* ---------- Aviso flutuante (toast) ----------
+   .aviso (Gastos, Contas), .toast (Metas-CRUD), #toast (Cursos-admin) */
+.aviso,
+.toast,
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--altura-nav) + 16px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: max-content;
+  max-width: min(calc(100% - 32px), calc(var(--largura) - 32px));
+  padding: 12px 18px;
+  border-radius: var(--raio-botao);
+  background: var(--texto);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.aviso.visivel,
+.toast.show,
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Diálogos / modais ----------
+   dialog.dialogo (Metas, Login), .modal-backdrop + .modal (Metas-CRUD) */
+.dialogo {
+  width: calc(100% - 32px);
+  max-width: calc(var(--largura) - 40px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  color: var(--texto);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dialogo-conteudo {
+  padding: 22px 20px 20px;
+}
+
+.dialogo-titulo,
+.modal h2 {
+  margin: 0 0 18px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-lista {
+  margin: 0 0 20px;
+}
+
+.dialogo-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--borda);
+  font-size: 14px;
+}
+
+.dialogo-item dt {
+  color: var(--texto-suave);
+}
+
+.dialogo-item dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.dialogo .botao-secundario {
+  width: 100%;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--largura) - 40px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.close-modal {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close-modal:hover {
+  background: var(--hover);
+  color: var(--texto);
+}
+
+
+/* ==========================================================================
+   5. ESTILOS ESPECÍFICOS DE CADA TELA
+   ========================================================================== */
+
+/* ---------- Login ---------- */
+.login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.login-marca {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.login-marca .cabecalho-titulo {
+  font-size: 32px;
+}
+
+.login .painel {
+  padding: 20px;
+}
+
+.login .botao {
+  margin-top: 10px;
+}
+
+/* ---------- Início ---------- */
+.saudacao {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.resumo-grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.resumo-grade .resumo:first-child {
+  grid-column: 1 / -1;
+}
+
+.resumo-grade .resumo:not(:first-child) {
+  padding: 14px 16px;
+}
+
+.resumo-grade .resumo:not(:first-child) strong {
+  font-size: 19px;
+}
+
+.atalhos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atalho {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 14px;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.atalho:hover {
+  border-color: var(--texto);
+}
+
+.atalho .nav-icone {
+  width: 26px;
+  height: 26px;
+}
+
+.atalho strong {
+  font-size: 15px;
+}
+
+.atalho small {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--texto-suave);
+}
+
+/* ---------- Perfil ---------- */
+.perfil-dados {
+  margin: 0;
+}
+
+.perfil-dados .dialogo-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ---------- Gastos do mês (Crud-Gastos-KauanG) ---------- */
+.mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.mes button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mes button:hover {
+  background: var(--hover);
+}
+
+.mes strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ---------- Contas e vencimentos (apresentacao-Contas-KauanG) ---------- */
+.relogio {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--cartao);
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.resumo .barra {
+  margin-top: 12px;
+}
+
+/* Botões de filtro (Todas / Pendentes / Pagas) */
+.filtros {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.filtro {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filtro:hover {
+  background: var(--hover);
+}
+
+.filtro.ativo {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: #ffffff;
+}
+
+.card > .etiqueta {
+  margin-bottom: 8px;
+}
+
+.card.proxima {
+  border-color: var(--texto);
+}
+
+.card.paga {
+  opacity: 0.7;
+}
+
+.card.atrasada {
+  border-color: var(--erro);
+}
+
+.card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.status {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status.pendente {
+  color: var(--texto-suave);
+}
+
+.status.paga {
+  color: var(--sucesso);
+}
+
+.card-rodape {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.card-notas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.card.atrasada .card-notas span:first-child {
+  color: var(--erro);
+  font-weight: 600;
+}
+
+.botao-pagar {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--texto);
+  border-radius: var(--raio-pequeno);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botao-pagar:hover {
+  background: var(--texto);
+  color: #ffffff;
+}
+
+/* ---------- Planejamento (Apresentacao-Gastos-Lucas) ---------- */
+#mensagem-global {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cartao);
+  font-size: 14px;
+}
+
+#resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+#resumo article {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px;
+}
+
+#resumo h3 {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--texto-suave);
+}
+
+#resumo article p {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+/* Lista de gastos com rolagem própria */
+#lista-lancamentos {
+  max-height: min(380px, 55vh);
+  max-height: min(380px, 55dvh);
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#lista-lancamentos li span {
+  margin-top: 4px;
+}
+
+/* ---------- Metas (Apresentacao-Metas-Maria e Crud-Metas-KauanB) ---------- */
+.meta-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---------- Cursos (Apresentacao-Cursos-Lucas) ---------- */
+.card-curso {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: start;
+  column-gap: 14px;
+  row-gap: 12px;
+}
+
+.card-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+}
+
+.card-icone svg {
+  width: 46px;
+  height: 46px;
+  stroke: var(--texto);
+}
+
+.card-conteudo p {
+  margin-top: 4px;
+}
+
+.card-curso .card-rodape {
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 16px;
+  margin-top: 2px;
+}
+
+.progresso-container {
+  flex: 1;
+}
+
+.barra-progresso {
+  margin-bottom: 6px;
+}
+
+.progresso-texto {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.btn-ver-curso {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: var(--texto);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-ver-curso:hover {
+  background: #2e2e2e;
+}
+
+/* Tela do curso (janela com módulos e aulas) */
+.curso-conteudo {
+  max-height: 45vh;
+  margin-bottom: 18px;
+  overflow-y: auto;
+}
+
+.curso-modulo {
+  margin-bottom: 14px;
+}
+
+.curso-modulo h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.curso-modulo ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.curso-modulo li {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.curso-modulo small,
+.curso-modulo li div {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+/* ---------- Gerenciar cursos (Crud-Cursos-Maria) ---------- */
+.modulo {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--cartao-suave);
+}
+
+.modulo-topo,
+.aula-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.modulo-titulo {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.modulo-nome {
+  margin-top: 10px;
+}
+
+.aula {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f1f1f1;
+}
+
+.aula-topo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.aula .campo {
+  margin: 10px 0 0;
+}
+
+.adicionar-modulo {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.curso-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.curso-meta {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.curso-acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.curso-acoes .botao {
+  flex: 1;
+}
+
+
+/* ==========================================================================
+   6. RESPONSIVIDADE
+   ========================================================================== */
+
+/* Celulares bem estreitos: campos lado a lado viram uma coluna */
+@media (max-width: 359px) {
+  :root {
+    --lateral: 16px;
+  }
+
+  .linha,
+  .controles-linha,
+  .atalhos {
+    grid-template-columns: 1fr;
+  }
+
+  #resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-item {
+    font-size: 9px;
+  }
+}
+
+/* Tablet e computador: o app aparece como uma "moldura" de celular centralizada */
+@media (min-width: 600px) {
+  body {
+    padding: 24px 16px;
+  }
+
+  /* A moldura tem altura fixa e rola por dentro; o menu fica preso no fim dela */
+  .app {
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    min-height: 0;
+    overflow-y: auto;
+    border: 1px solid #d6d6d6;
+    border-radius: 28px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    scrollbar-width: thin;
+  }
+
+  .navegacao-inferior {
+    border-radius: 0 0 28px 28px;
+  }
+
+  .aviso,
+  .toast,
+  #toast {
+    bottom: calc(var(--altura-nav) + 40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

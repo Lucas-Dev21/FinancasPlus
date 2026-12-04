@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metas</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="JAVASCRIPT/metas.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="cabecalho">
+      <p class="cabecalho-titulo">Metas</p>
+    </header>
+
+    <main class="pagina">
+      <h1 class="titulo-principal">Suas metas</h1>
+
+      <div class="controles">
+        <label class="sr-only" for="busca-meta">Buscar meta pelo nome</label>
+        <input id="busca-meta" class="input-busca" type="search" placeholder="Buscar meta..." autocomplete="off">
+
+        <div class="controles-linha">
+          <div>
+            <label class="rotulo-select" for="filtro-situacao">Situação</label>
+            <select id="filtro-situacao" class="select">
+              <option value="todas">Todas as metas</option>
+              <option value="andamento">Em andamento</option>
+              <option value="concluidas">Concluídas</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="rotulo-select" for="ordenacao-metas">Ordenar por</label>
+            <select id="ordenacao-metas" class="select">
+              <option value="progresso" selected>Progresso</option>
+              <option value="nome">Nome</option>
+              <option value="prazo">Prazo</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p id="resumo-lista" class="sr-only" role="status"></p>
+
+      <ul id="lista-metas" class="lista-metas"></ul>
+      <div id="estado-lista"></div>
+
+      <a class="botao-principal" href="cadastro-metas.html">+ Criar nova meta</a>
+    </main>
+
+    <nav class="navegacao-inferior" aria-label="Navegação principal">
+      <a href="#" class="nav-item" data-funcionalidade="Início">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Início</span>
+      </a>
+      <a href="#" class="nav-item" data-funcionalidade="Planejamento">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Planejamento</span>
+      </a>
+      <a href="index.html" class="nav-item ativo" aria-current="page">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Metas</span>
+      </a>
+      <a href="#" class="nav-item" data-funcionalidade="Contas">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Contas</span>
+      </a>
+      <a href="#" class="nav-item" data-funcionalidade="Perfil">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Perfil</span>
+      </a>
+    </nav>
+  </div>
+
+  <dialog id="dialogo-detalhes" class="dialogo">
+    <div class="dialogo-conteudo">
+      <h2 id="dialogo-titulo" class="dialogo-titulo">Detalhes da Meta</h2>
+      <dl id="dialogo-lista" class="dialogo-lista"></dl>
+      <button id="dialogo-fechar" type="button" class="botao-secundario">Fechar</button>
+    </div>
+  </dialog>
+</body>
+</html>

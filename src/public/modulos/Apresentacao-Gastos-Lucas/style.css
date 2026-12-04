@@ -1,0 +1,231 @@
+/* ============================================================
+   PLANEJAMENTO — estilo mobile (quadro de referência: 390 x 844)
+   Paleta da referência: preto, branco e cinzas.
+   ============================================================ */
+
+:root {
+  --fundo: #F7F7F7;
+  --fundo-externo: #E6E6E6;   /* fora do "celular" (só aparece no desktop) */
+  --cartao: #FFFFFF;
+  --texto: #111111;
+  --texto-suave: #7A7A7A;
+  --borda: #E8E8E8;
+  --preto: #111111;
+  --raio: 12px;
+  --altura-nav: 68px;
+  --lateral: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--fundo-externo); }
+
+/* Quadro da tela (Figma): coluna flex, 390px, fundo #F7F7F7 */
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  min-height: 844px;
+  min-height: max(100dvh, 844px);
+  margin: 0 auto;
+  padding: 0 0 var(--altura-nav);
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* ---------- Cabeçalho ---------- */
+#cabecalho { padding: 24px var(--lateral) 0; }
+
+#nome-secao { margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--texto); }
+
+h1 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; }
+
+main { flex: 1; padding: 16px var(--lateral) 24px; }
+
+h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+h3 { margin: 0; font-size: 11px; font-weight: 400; line-height: 1.2; color: var(--texto-suave); }
+section { margin-top: 24px; }
+section:first-of-type { margin-top: 0; }
+
+#mensagem-global {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  font-size: 14px;
+}
+
+/* ---------- Resumo: 3 cartões lado a lado ---------- */
+/* O título "Resumo do mês" fica só para leitores de tela (a referência não o mostra) */
+#titulo-resumo {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+#resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+#resumo article {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 12px 10px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+#resumo article p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Botões e campos ---------- */
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  cursor: pointer;
+}
+
+button:active { transform: scale(.98); }
+
+/* Botão preto no fim do conteúdo (fora da lista): rola junto com a página, não fica por cima dos gastos */
+#btn-adicionar-gasto {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--raio);
+  background: var(--preto);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#filtros { display: grid; gap: 6px; }
+#filtros label { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+
+input[type="search"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  font-size: 16px;   /* evita zoom automático no iPhone */
+}
+
+#filtros button { margin-top: 6px; font-size: 14px; }
+#btn-restaurar-exemplos { background: transparent; border-color: transparent; color: var(--texto-suave); }
+
+:focus-visible { outline: 3px solid rgba(17, 17, 17, .35); outline-offset: 2px; }
+
+/* ---------- Lista de gastos ---------- */
+#contagem-lancamentos { margin: 16px 0 8px; font-size: 12px; color: var(--texto-suave); }
+
+#msg-vazio {
+  padding: 16px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+/* Lista rolável: a área tem altura limitada e só ela rola (o restante da tela fica parado) */
+#lista-lancamentos {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 2px 2px 2px 0;
+  list-style: none;
+  max-height: min(360px, 50vh);
+  max-height: min(360px, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;          /* não "puxa" a página quando chega ao fim da lista */
+  -webkit-overflow-scrolling: touch;     /* rolagem suave no iPhone */
+}
+
+#lista-lancamentos li {
+  padding: 16px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+#lista-lancamentos strong { display: block; font-size: 15px; font-weight: 800; }
+#lista-lancamentos li span { display: block; margin-top: 4px; font-size: 12px; color: var(--texto-suave); }
+
+/* ---------- Navegação inferior (ícones desenhados só com CSS) ---------- */
+#navegacao {
+  --icone-inicio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8v10H3z'/%3E%3Cpath d='M9 21v-7h6v7'/%3E%3C/svg%3E");
+  --icone-planejamento: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2'/%3E%3C/svg%3E");
+  --icone-metas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3C/svg%3E");
+  --icone-contas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E");
+  --icone-perfil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E");
+
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  width: 100%;
+  max-width: 390px;
+  height: var(--altura-nav);
+  padding: 6px 4px env(safe-area-inset-bottom);
+  background: var(--cartao);
+  border-top: 1px solid var(--borda);
+  z-index: 10;
+}
+
+#navegacao a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--texto-suave);
+  text-decoration: none;
+}
+
+#navegacao a::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;   /* o ícone acompanha a cor do texto */
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+#navegacao a:nth-child(1)::before { --icone: var(--icone-inicio); }
+#navegacao a:nth-child(2)::before { --icone: var(--icone-planejamento); }
+#navegacao a:nth-child(3)::before { --icone: var(--icone-metas); }
+#navegacao a:nth-child(4)::before { --icone: var(--icone-contas); }
+#navegacao a:nth-child(5)::before { --icone: var(--icone-perfil); }
+
+#navegacao a[aria-current="page"] { color: var(--texto); font-weight: 700; }

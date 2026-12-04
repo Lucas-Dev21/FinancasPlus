@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINANÇAS+ - Planejamento</title>
+  <!-- O CSS global será adicionado depois. Exemplo: <link rel="stylesheet" href="estilo.css"> -->
+  <script src="vizualiza%C3%A7%C3%A3oGastos.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header id="cabecalho">
+    <p id="nome-secao">Planejamento</p>
+    <h1>Visão mensal</h1>
+  </header>
+
+  <main>
+    <p id="mensagem-global" role="status" hidden></p>
+
+    <!-- Resumo financeiro ESTÁTICO (valores fixos por enquanto, sem cálculo nem edição).
+         Despesas previstas = soma dos 12 gastos de exemplo (R$ 2.259,25); Saldo = Receita - Despesas. -->
+    <section id="resumo" aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo">Resumo do mês</h2>
+      <article id="cartao-receita">
+        <h3>Receita mensal</h3>
+        <p id="resumo-receita">R$ 4.500,00</p>
+      </article>
+      <article id="cartao-despesas">
+        <h3>Despesas previstas</h3>
+        <p id="resumo-despesas">R$ 2.259,25</p>
+      </article>
+      <article id="cartao-saldo">
+        <h3>Saldo disponível</h3>
+        <p id="resumo-saldo">R$ 2.240,75</p>
+      </article>
+    </section>
+
+    <!-- Funcionalidade: pesquisa por texto + filtro por categoria -->
+    <section id="lancamentos" aria-labelledby="titulo-lancamentos">
+      <h2 id="titulo-lancamentos">Gastos</h2>
+
+      <div id="filtros">
+        <label for="busca-texto">Pesquisar</label>
+        <input type="search" id="busca-texto" placeholder="Descrição, categoria, valor ou data" autocomplete="off">
+
+        <label for="filtro-categoria">Categoria</label>
+        <select id="filtro-categoria"></select>
+
+        <label for="ordenacao">Ordenar por</label>
+        <select id="ordenacao">
+          <option value="data-desc">Data: mais recente primeiro</option>
+          <option value="data-asc">Data: mais antiga primeiro</option>
+          <option value="valor-desc">Valor: maior primeiro</option>
+          <option value="valor-asc">Valor: menor primeiro</option>
+          <option value="descricao-asc">Descrição: A a Z</option>
+          <option value="categoria-asc">Categoria: A a Z</option>
+        </select>
+
+        <button type="button" id="btn-limpar-filtros">Limpar pesquisa, filtro e ordenação</button>
+        <button type="button" id="btn-restaurar-exemplos">Restaurar exemplos</button>
+      </div>
+
+      <p id="contagem-lancamentos" aria-live="polite"></p>
+      <p id="msg-vazio" hidden>Nenhum gasto encontrado para a pesquisa e o filtro atuais.</p>
+      <ul id="lista-lancamentos" tabindex="0" aria-label="Lista de gastos"></ul>
+
+      <!-- Botão sem funcionalidade por enquanto (será implementado depois) -->
+      <button type="button" id="btn-adicionar-gasto">Adicionar gasto</button>
+    </section>
+  </main>
+
+  <!-- Navegação inferior. Destinos previstos para as outras telas. -->
+  <nav id="navegacao" aria-label="Navegação principal">
+    <a href="./inicio.html">Início</a>
+    <a href="./visualizaçãoGastos.html" aria-current="page">Planejamento</a>
+    <a href="./visualizaçãoDeMetas.html">Metas</a>
+    <a href="./contas.html">Contas</a>
+    <a href="./perfil.html">Perfil</a>
+  </nav>
+
+</body>
+</html>

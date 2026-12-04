@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>FINANÇAS+ - Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS único da aplicação -->
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <!-- Login: redireciona para a tela de login se ninguém estiver logado -->
+  <script src="../../assets/js/login.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <main class="pagina login">
+      <div class="login-marca">
+        <h1 class="cabecalho-titulo">FINANÇAS+</h1>
+        <p class="cabecalho-subtitulo">Organize gastos, contas e metas em um só lugar.</p>
+      </div>
+
+      <form id="login-form" class="painel" novalidate>
+        <h2 class="secao-titulo" style="margin-top:0">Identificação de usuário</h2>
+        <div class="campo">
+          <label for="username">Login</label>
+          <input type="text" name="username" id="username" class="input" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="password">Senha</label>
+          <input type="password" name="password" id="password" class="input" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="botao-principal">Entrar</button>
+        <button type="button" class="botao botao-largo" id="btn_registrar">Criar conta</button>
+      </form>
+
+      <p class="nota">Usuário de teste: <strong>admin</strong> · senha <strong>123</strong></p>
+    </main>
+  </div>
+
+  <!-- Cadastro de novo usuário -->
+  <dialog id="loginModal" class="dialogo" aria-labelledby="loginModalLabel">
+    <form id="registro-form" class="dialogo-conteudo" novalidate>
+      <h2 class="dialogo-titulo" id="loginModalLabel">Novo usuário</h2>
+      <div class="campo">
+        <label for="txt_login">Usuário</label>
+        <input type="text" name="txt_login" id="txt_login" class="input" autocomplete="username">
+      </div>
+      <div class="campo">
+        <label for="txt_nome">Nome completo</label>
+        <input type="text" name="txt_nome" id="txt_nome" class="input" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="txt_email">E-mail</label>
+        <input type="email" name="txt_email" id="txt_email" class="input" autocomplete="email">
+      </div>
+      <div class="campo">
+        <label for="txt_senha">Senha</label>
+        <input type="password" name="txt_senha" id="txt_senha" class="input" autocomplete="new-password">
+      </div>
+      <div class="campo">
+        <label for="txt_senha2">Confirmação de senha</label>
+        <input type="password" name="txt_senha2" id="txt_senha2" class="input" autocomplete="new-password">
+      </div>
+      <p class="erro" id="erro-registro"></p>
+      <div class="botoes-formulario">
+        <button type="button" class="botao" id="btn_cancelar">Cancelar</button>
+        <button type="submit" id="btn_salvar" class="botao-principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // Se já estiver logado, vai direto para o início
+    if (usuarioCorrente.login) {
+      window.location.replace(RETURN_URL);
+    }
+
+    const modalRegistro = document.getElementById('loginModal');
+
+    // Declara uma função para processar o formulário de login
+    function processaFormLogin(event) {
+      // Cancela a submissão do formulário para tratar sem fazer refresh da tela
+      event.preventDefault();
+
+      // Obtem os dados de login e senha a partir do formulário de login
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      // Valida login e se estiver ok, redireciona para tela inicial da aplicação
+      const resultadoLogin = loginUser(username, password);
+      if (resultadoLogin) {
+        window.location.href = RETURN_URL;
+      }
+      else { // Se login falhou, avisa ao usuário
+        alert('Usuário ou senha incorretos');
+      }
+    }
+
+    function salvaLogin(event) {
+      // Cancela a submissão do formulário para tratar sem fazer refresh da tela
+      event.preventDefault();
+
+      // Obtem os dados do formulário
+      const login = document.getElementById('txt_login').value.trim();
+      const nome = document.getElementById('txt_nome').value.trim();
+      const email = document.getElementById('txt_email').value.trim();
+      const senha = document.getElementById('txt_senha').value;
+      const senha2 = document.getElementById('txt_senha2').value;
+      const erro = document.getElementById('erro-registro');
+
+      if (!login || !nome || !email || !senha) {
+        erro.textContent = 'Preencha todos os campos.';
+        return;
+      }
+      if (senha != senha2) {
+        erro.textContent = 'As senhas informadas não conferem.';
+        return;
+      }
+
+      // Adiciona o usuário no banco de dados
+      const falha = addUser(nome, login, senha, email);
+      if (falha) {
+        erro.textContent = falha;
+        return;
+      }
+
+      alert('Usuário salvo com sucesso. Proceda com o login.');
+
+      // Fecha o cadastro e já preenche o login
+      document.getElementById('registro-form').reset();
+      erro.textContent = '';
+      modalRegistro.close();
+      document.getElementById('username').value = login;
+      document.getElementById('password').focus();
+    }
+
+    // Associa a função processaFormLogin ao formulário adicionando um manipulador do evento submit
+    document.getElementById('login-form').addEventListener('submit', processaFormLogin);
+
+    // Associar salvamento ao formulário de cadastro
+    document.getElementById('registro-form').addEventListener('submit', salvaLogin);
+
+    // Abrir e fechar o cadastro
+    document.getElementById('btn_registrar').addEventListener('click', function () {
+      modalRegistro.showModal();
+    });
+    document.getElementById('btn_cancelar').addEventListener('click', function () {
+      modalRegistro.close();
+    });
+  </script>
+</body>
+
+</html>

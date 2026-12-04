@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINANÇAS+ - Contas e vencimentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tela">
+    <header class="topo">
+      <h1>Contas e vencimentos</h1>
+      <span class="relogio" id="relogio" aria-label="Hora atual"></span>
+    </header>
+
+    <section class="resumo">
+      <span>Total a pagar</span>
+      <strong id="total-pendente">R$ 0,00</strong>
+      <div class="barra" aria-hidden="true"><div class="barra-preenchida" id="barra"></div></div>
+      <small id="resumo-texto"></small>
+    </section>
+
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por status">
+      <button type="button" class="filtro ativo" data-filtro="todas">Todas</button>
+      <button type="button" class="filtro" data-filtro="pendente">Pendentes</button>
+      <button type="button" class="filtro" data-filtro="paga">Pagas</button>
+    </div>
+
+    <div class="controles">
+      <div class="campo">
+        <label for="busca">Buscar</label>
+        <input type="text" id="busca" autocomplete="off" placeholder="Nome da conta...">
+      </div>
+      <div class="campo">
+        <label for="ordem">Ordenar por</label>
+        <select id="ordem">
+          <option value="data-asc">Vencimento (mais próximo)</option>
+          <option value="data-desc">Vencimento (mais distante)</option>
+          <option value="valor-desc">Maior valor</option>
+          <option value="valor-asc">Menor valor</option>
+          <option value="nome">Nome (A-Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 class="subtitulo">Próximas contas</h2>
+    <ul class="lista" id="lista-contas"></ul>
+    <p class="vazio" id="mensagem-vazia" hidden>Nenhuma conta encontrada.</p>
+    <p class="nota" id="fonte-dados"></p>
+  </main>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="contas.js"></script>
+</body>
+</html>

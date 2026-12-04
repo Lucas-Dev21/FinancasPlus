@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Administração de cursos</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="cabecalho">
+      <h1 class="cabecalho-titulo">Gerenciar cursos</h1>
+      <p class="cabecalho-subtitulo">Painel administrativo</p>
+    </header>
+
+    <main class="pagina">
+      <section class="secao">
+        <div class="secao-cabecalho">
+          <h2 class="secao-titulo" id="tituloFormulario">Cadastrar curso</h2>
+          <p class="secao-descricao">Adicione as informações e organize o conteúdo que será disponibilizado aos alunos.</p>
+        </div>
+        <div class="painel">
+          <div class="campo">
+            <label class="rotulo" for="nomeCurso">Nome do curso *</label>
+            <input class="input" id="nomeCurso" maxlength="80" placeholder="Ex.: Organização financeira">
+            <div class="erro" id="erroNome"></div>
+          </div>
+          <div class="campo">
+            <label class="rotulo" for="descricaoCurso">Descrição *</label>
+            <textarea class="textarea" id="descricaoCurso" maxlength="500" placeholder="Descreva o que o aluno aprenderá."></textarea>
+            <div class="erro" id="erroDescricao"></div>
+          </div>
+          <div class="linha">
+            <div class="campo">
+              <label class="rotulo" for="categoria">Categoria *</label>
+              <select class="select" id="categoria">
+                <option value="">Selecione</option>
+                <option>Orçamento</option><option>Dívidas</option><option>Investimentos</option>
+                <option>Planejamento</option><option>Crédito</option><option>Renda</option>
+                <option>Consumo consciente</option><option>Educação financeira</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label class="rotulo" for="nivel">Nível</label>
+              <select class="select" id="nivel"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select>
+            </div>
+          </div>
+          <div class="linha">
+            <div class="campo">
+              <label class="rotulo" for="cargaHoraria">Carga horária (h)</label>
+              <input class="input" id="cargaHoraria" type="number" min="1" max="500" placeholder="Ex.: 4">
+            </div>
+            <div class="campo">
+              <label class="rotulo" for="instrutor">Instrutor</label>
+              <input class="input" id="instrutor" maxlength="80" placeholder="Nome">
+            </div>
+          </div>
+          <div class="campo">
+            <label class="rotulo" for="status">Status do curso</label>
+            <select class="select" id="status"><option>Rascunho</option><option>Publicado</option><option>Arquivado</option></select>
+            <p class="ajuda">Somente cursos publicados devem aparecer para os alunos.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div class="secao-cabecalho">
+          <h2 class="secao-titulo">Conteúdo do curso</h2>
+          <p class="secao-descricao">Crie módulos e adicione as aulas de cada etapa.</p>
+        </div>
+        <div class="painel">
+          <div id="modulos"></div>
+          <button type="button" class="botao adicionar-modulo" id="adicionarModulo">Adicionar módulo</button>
+          <p class="ajuda">Cada aula pode ser um texto, vídeo ou material complementar.</p>
+          <div class="botoes-formulario">
+            <button type="button" class="botao botao-principal" id="salvarCurso">Salvar curso</button>
+            <button type="button" class="botao" id="cancelarEdicao" hidden>Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao">
+        <div class="secao-cabecalho">
+          <h2 class="secao-titulo">Cursos cadastrados <span class="contagem" id="quantidade">0 cursos</span></h2>
+          <p class="secao-descricao">Edite as informações ou remova cursos da plataforma.</p>
+        </div>
+        <ul class="lista-cursos" id="listaCursos"></ul>
+      </section>
+    </main>
+
+    <nav class="navegacao-inferior" aria-label="Navegação principal">
+      <a class="nav-item" href="#" aria-label="Início"><svg class="nav-icone" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+      <a class="nav-item" href="#" aria-label="Planejamento"><svg class="nav-icone" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h3"/></svg><span>Planejamento</span></a>
+      <a class="nav-item" href="#" aria-label="Metas"><svg class="nav-icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Metas</span></a>
+      <a class="nav-item ativo" href="#" aria-current="page" aria-label="Cursos"><svg class="nav-icone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 18h6"/></svg><span>Cursos</span></a>
+      <a class="nav-item" href="#" aria-label="Perfil"><svg class="nav-icone" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Perfil</span></a>
+    </nav>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,359 @@
+const CHAVE_STATUS = "contas-status";
+const URL_CONTAS = "contas.json";
+const URL_FERIADOS = "https://brasilapi.com.br/api/feriados/v1/";
+
+// Dados de reserva: usados apenas se o fetch do contas.json falhar (ex.: abrir via file://)
+const CONTAS_RESERVA = [
+  { id: 1, nome: "Conta de luz", valor: "180,00 R$", vencimento: "05/11/2026", status: "pendente" },
+  { id: 2, nome: "Internet", valor: "99,00 R$", vencimento: "10/11/2026", status: "pendente" },
+  { id: 3, nome: "Água", valor: "85,50 R$", vencimento: "12/11/2026", status: "pendente" },
+  { id: 4, nome: "Cartão de Crédito", valor: "480,00 R$", vencimento: "15/11/2026", status: "pendente" },
+  { id: 5, nome: "Aluguel", valor: "1.200,00 R$", vencimento: "05/12/2026", status: "pendente" },
+  { id: 6, nome: "Condomínio", valor: "450,00 R$", vencimento: "28/10/2026", status: "pendente" },
+  { id: 7, nome: "Plano de saúde", valor: "320,00 R$", vencimento: "25/10/2026", status: "paga" },
+  { id: 8, nome: "Streaming", valor: "39,90 R$", vencimento: "08/11/2026", status: "paga" }
+];
+
+const listaContas = document.getElementById("lista-contas");
+const mensagemVazia = document.getElementById("mensagem-vazia");
+const totalPendente = document.getElementById("total-pendente");
+const barra = document.getElementById("barra");
+const resumoTexto = document.getElementById("resumo-texto");
+const fonteDados = document.getElementById("fonte-dados");
+const campoBusca = document.getElementById("busca");
+const campoOrdem = document.getElementById("ordem");
+const botoesFiltro = document.querySelectorAll(".filtro");
+const relogio = document.getElementById("relogio");
+const aviso = document.getElementById("aviso");
+
+let contas = [];
+let feriados = {};
+let filtroAtual = "todas";
+let temporizadorAviso = null;
+
+/* ---------- Utilitários ---------- */
+
+function converterValor(texto) {
+  const limpo = String(texto).replace(/[^\d,]/g, "").replace(",", ".");
+  return Number(limpo) || 0;
+}
+
+function converterData(texto) {
+  const p = texto.split("/");
+  return p[2] + "-" + p[1] + "-" + p[0];
+}
+
+function formatarMoeda(numero) {
+  return numero.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function hojeISO() {
+  const agora = new Date();
+  const mes = String(agora.getMonth() + 1).padStart(2, "0");
+  const dia = String(agora.getDate()).padStart(2, "0");
+  return agora.getFullYear() + "-" + mes + "-" + dia;
+}
+
+function diasAte(iso) {
+  const alvo = new Date(iso + "T00:00:00");
+  const hoje = new Date(hojeISO() + "T00:00:00");
+  return Math.round((alvo - hoje) / 86400000);
+}
+
+function fimDeSemana(iso) {
+  const dia = new Date(iso + "T00:00:00").getDay();
+  return dia === 0 || dia === 6;
+}
+
+/* ---------- Dados (Fetch + Local Storage) ---------- */
+
+function lerStatusSalvos() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE_STATUS));
+    return dados && typeof dados === "object" ? dados : {};
+  } catch (erro) {
+    return {};
+  }
+}
+
+function salvarStatus(id, status) {
+  const salvos = lerStatusSalvos();
+  salvos[id] = status;
+  localStorage.setItem(CHAVE_STATUS, JSON.stringify(salvos));
+}
+
+function prepararContas(lista) {
+  const salvos = lerStatusSalvos();
+  return lista.map(function (c) {
+    return {
+      id: c.id,
+      nome: c.nome,
+      valor: converterValor(c.valor),
+      data: converterData(c.vencimento),
+      status: salvos[c.id] || c.status
+    };
+  });
+}
+
+async function carregarContas() {
+  try {
+    const resposta = await fetch(URL_CONTAS);
+    if (!resposta.ok) {
+      throw new Error("HTTP " + resposta.status);
+    }
+    const json = await resposta.json();
+    fonteDados.textContent = "Dados carregados de contas.json";
+    return prepararContas(json.contas);
+  } catch (erro) {
+    fonteDados.textContent = "Não foi possível ler contas.json; exibindo dados de reserva.";
+    return prepararContas(CONTAS_RESERVA);
+  }
+}
+
+async function carregarFeriados() {
+  const anos = [];
+  contas.forEach(function (c) {
+    const ano = c.data.slice(0, 4);
+    if (anos.indexOf(ano) === -1) {
+      anos.push(ano);
+    }
+  });
+  for (const ano of anos) {
+    try {
+      const resposta = await fetch(URL_FERIADOS + ano);
+      if (!resposta.ok) {
+        continue;
+      }
+      const lista = await resposta.json();
+      lista.forEach(function (f) {
+        feriados[f.date] = f.name;
+      });
+    } catch (erro) {
+      // Sem internet: a tela continua funcionando sem os avisos de feriado
+    }
+  }
+}
+
+/* ---------- Regras de exibição ---------- */
+
+function ordenar(lista) {
+  const criterio = campoOrdem.value;
+  return lista.slice().sort(function (a, b) {
+    if (criterio === "data-desc") {
+      return a.data < b.data ? 1 : a.data > b.data ? -1 : 0;
+    }
+    if (criterio === "valor-desc") {
+      return b.valor - a.valor;
+    }
+    if (criterio === "valor-asc") {
+      return a.valor - b.valor;
+    }
+    if (criterio === "nome") {
+      return a.nome.localeCompare(b.nome, "pt-BR");
+    }
+    return a.data < b.data ? -1 : a.data > b.data ? 1 : 0;
+  });
+}
+
+function idsProximasDoVencimento() {
+  return contas
+    .filter(function (c) {
+      return c.status === "pendente" && diasAte(c.data) >= 0;
+    })
+    .sort(function (a, b) {
+      return a.data < b.data ? -1 : 1;
+    })
+    .slice(0, 2)
+    .map(function (c) {
+      return c.id;
+    });
+}
+
+function textoDoPrazo(conta) {
+  const dias = diasAte(conta.data);
+  if (conta.status === "paga") {
+    return "";
+  }
+  if (dias < 0) {
+    return "Atrasada há " + Math.abs(dias) + (Math.abs(dias) === 1 ? " dia" : " dias");
+  }
+  if (dias === 0) {
+    return "Vence hoje";
+  }
+  if (dias === 1) {
+    return "Vence amanhã";
+  }
+  return "Vence em " + dias + " dias";
+}
+
+function textoDoAlerta(conta) {
+  if (conta.status === "paga") {
+    return "";
+  }
+  if (feriados[conta.data]) {
+    return "Feriado: " + feriados[conta.data];
+  }
+  if (fimDeSemana(conta.data)) {
+    return "Vence em fim de semana";
+  }
+  return "";
+}
+
+/* ---------- Montagem dinâmica da tela (DOM) ---------- */
+
+function criarCard(conta, proximas) {
+  const item = document.createElement("li");
+  const atrasada = conta.status === "pendente" && diasAte(conta.data) < 0;
+  item.className = "card" + (conta.status === "paga" ? " paga" : "") + (atrasada ? " atrasada" : "") +
+    (proximas.indexOf(conta.id) !== -1 ? " proxima" : "");
+
+  const etiqueta = document.createElement("span");
+  if (atrasada) {
+    etiqueta.className = "etiqueta vermelha";
+    etiqueta.textContent = "Vencida";
+  } else if (proximas.indexOf(conta.id) !== -1) {
+    etiqueta.className = "etiqueta";
+    etiqueta.textContent = "Próxima do vencimento";
+  }
+
+  const linhaTopo = document.createElement("div");
+  linhaTopo.className = "card-topo";
+  const nome = document.createElement("strong");
+  nome.className = "card-nome";
+  nome.textContent = conta.nome;
+  const status = document.createElement("span");
+  status.className = "status " + conta.status;
+  status.textContent = conta.status === "paga" ? "Paga" : "Pendente";
+  linhaTopo.appendChild(nome);
+  linhaTopo.appendChild(status);
+
+  const detalhe = document.createElement("small");
+  detalhe.className = "card-detalhe";
+  const partes = conta.data.split("-");
+  const anoAtual = String(new Date().getFullYear());
+  const dataCurta = partes[2] + "/" + partes[1] + (partes[0] === anoAtual ? "" : "/" + partes[0]);
+  detalhe.textContent = formatarMoeda(conta.valor) + " · Vence em " + dataCurta;
+
+  const rodape = document.createElement("div");
+  rodape.className = "card-rodape";
+  const notas = document.createElement("div");
+  notas.className = "card-notas";
+  [textoDoPrazo(conta), textoDoAlerta(conta)].forEach(function (t) {
+    if (t) {
+      const p = document.createElement("span");
+      p.textContent = t;
+      notas.appendChild(p);
+    }
+  });
+
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "botao-pagar";
+  botao.textContent = conta.status === "paga" ? "Desfazer" : "Marcar como paga";
+  botao.addEventListener("click", function () {
+    alternarStatus(conta.id);
+  });
+
+  rodape.appendChild(notas);
+  rodape.appendChild(botao);
+
+  if (etiqueta.textContent) {
+    item.appendChild(etiqueta);
+  }
+  item.appendChild(linhaTopo);
+  item.appendChild(detalhe);
+  item.appendChild(rodape);
+  return item;
+}
+
+function atualizarResumo() {
+  const pendentes = contas.filter(function (c) {
+    return c.status === "pendente";
+  });
+  const total = pendentes.reduce(function (soma, c) {
+    return soma + c.valor;
+  }, 0);
+  const geral = contas.reduce(function (soma, c) {
+    return soma + c.valor;
+  }, 0);
+  const pagas = contas.length - pendentes.length;
+
+  totalPendente.textContent = formatarMoeda(total);
+  resumoTexto.textContent = pagas + " de " + contas.length + " contas pagas";
+  barra.style.width = (geral > 0 ? ((geral - total) / geral) * 100 : 0) + "%";
+}
+
+function renderizar() {
+  const busca = campoBusca.value.trim().toLowerCase();
+  const filtradas = contas.filter(function (c) {
+    const okStatus = filtroAtual === "todas" || c.status === filtroAtual;
+    const okBusca = c.nome.toLowerCase().indexOf(busca) !== -1;
+    return okStatus && okBusca;
+  });
+
+  const proximas = idsProximasDoVencimento();
+  listaContas.innerHTML = "";
+  ordenar(filtradas).forEach(function (c) {
+    listaContas.appendChild(criarCard(c, proximas));
+  });
+
+  mensagemVazia.hidden = filtradas.length !== 0;
+  atualizarResumo();
+}
+
+/* ---------- Interações do usuário ---------- */
+
+function mostrarAviso(texto) {
+  aviso.textContent = texto;
+  aviso.classList.add("visivel");
+  window.clearTimeout(temporizadorAviso);
+  temporizadorAviso = window.setTimeout(function () {
+    aviso.classList.remove("visivel");
+  }, 1800);
+}
+
+function alternarStatus(id) {
+  const conta = contas.find(function (c) {
+    return c.id === id;
+  });
+  if (!conta) {
+    return;
+  }
+  conta.status = conta.status === "paga" ? "pendente" : "paga";
+  salvarStatus(conta.id, conta.status);
+  mostrarAviso(conta.status === "paga" ? "Conta marcada como paga!" : "Conta voltou para pendente.");
+  renderizar();
+}
+
+botoesFiltro.forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    filtroAtual = botao.dataset.filtro;
+    botoesFiltro.forEach(function (b) {
+      b.classList.toggle("ativo", b === botao);
+    });
+    renderizar();
+  });
+});
+
+campoBusca.addEventListener("input", renderizar);
+campoOrdem.addEventListener("change", renderizar);
+
+function atualizarRelogio() {
+  relogio.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+/* ---------- Inicialização (onload) ---------- */
+
+window.addEventListener("DOMContentLoaded", async function () {
+  atualizarRelogio();
+  window.setInterval(function () {
+    atualizarRelogio();
+    renderizar();
+  }, 60000);
+
+  contas = await carregarContas();
+  renderizar();
+
+  await carregarFeriados();
+  renderizar();
+});

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>FINANÇAS+ - Perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS único da aplicação -->
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <!-- Login: redireciona para a tela de login se ninguém estiver logado -->
+  <script src="../../assets/js/login.js"></script>
+  <script>
+    function initPage() {
+      document.getElementById('btn_logout').addEventListener('click', logoutUser);
+
+      document.getElementById('nomeUsuario').textContent = usuarioCorrente.nome || '';
+      document.getElementById('loginUsuario').textContent = usuarioCorrente.login || '';
+      document.getElementById('emailUsuario').textContent = usuarioCorrente.email || '';
+      document.getElementById('tipoUsuario').textContent = ehAdmin() ? 'Administrador' : 'Usuário comum';
+
+      // Só o administrador vê a área de administração
+      document.getElementById('area-admin').hidden = !ehAdmin();
+    }
+
+    window.addEventListener('load', initPage);
+  </script>
+</head>
+
+<body>
+  <div class="app">
+    <header class="cabecalho">
+      <p class="cabecalho-secao">Perfil</p>
+      <h1 class="cabecalho-titulo">Olá, <span id="nomeUsuario"></span></h1>
+    </header>
+
+    <main class="pagina">
+      <section class="painel">
+        <dl class="perfil-dados">
+          <div class="dialogo-item"><dt>Login</dt><dd id="loginUsuario"></dd></div>
+          <div class="dialogo-item"><dt>E-mail</dt><dd id="emailUsuario"></dd></div>
+          <div class="dialogo-item"><dt>Tipo de conta</dt><dd id="tipoUsuario"></dd></div>
+        </dl>
+        <button type="button" class="botao botao-largo" id="btn_logout" style="margin-top:16px">Sair da conta</button>
+      </section>
+
+      <div id="area-admin" hidden>
+        <h2 class="subtitulo">Administração</h2>
+        <a class="botao botao-largo" href="../Crud-Cursos-Maria/index.html">Gerenciar cursos</a>
+      </div>
+    </main>
+
+    <nav class="navegacao-inferior" aria-label="Navegação principal">
+      <a href="../inicio/index.html" class="nav-item">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Início</span>
+      </a>
+      <a href="../Apresentacao-Gastos-Lucas/visualizacao-gastos.html" class="nav-item">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Planejamento</span>
+      </a>
+      <a href="../Apresentacao-Metas-Maria/index.html" class="nav-item">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Metas</span>
+      </a>
+      <a href="../apresentacao-Contas-KauanG/contas.html" class="nav-item">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21z"/><path d="M9 8h6M9 12h6"/></svg>
+        <span>Contas</span>
+      </a>
+      <a href="../Apresentacao-Cursos-Lucas/cursos.html" class="nav-item">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Cursos</span>
+      </a>
+      <a href="../login/index.html" class="nav-item ativo" aria-current="page">
+        <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Perfil</span>
+      </a>
+    </nav>
+  </div>
+</body>
+
+</html>

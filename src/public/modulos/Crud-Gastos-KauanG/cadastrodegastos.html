@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINANÇAS+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tela" id="tela-lista">
+    <header class="topo">
+      <h1>Gastos do mês</h1>
+    </header>
+
+    <div class="mes">
+      <button type="button" id="mes-anterior" aria-label="Mês anterior">‹</button>
+      <strong id="mes-titulo"></strong>
+      <button type="button" id="mes-proximo" aria-label="Próximo mês">›</button>
+    </div>
+
+    <section class="resumo">
+      <span>Total gasto no mês</span>
+      <strong id="total-mes">R$ 0,00</strong>
+    </section>
+
+    <a href="#/adicionar" class="botao" id="botao-adicionar">Adicionar gasto</a>
+
+    <table class="tabela" id="tabela-gastos">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th class="direita">Valor</th>
+          <th><span class="oculto">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody id="lista-gastos"></tbody>
+    </table>
+    <p class="vazio" id="mensagem-vazia">Nenhum gasto registrado neste mês.</p>
+
+  </main>
+
+  <main class="tela" id="tela-form" hidden>
+    <header class="topo">
+      <a href="#/" class="voltar" aria-label="Voltar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <h1 id="titulo">Adicionar gasto</h1>
+    </header>
+
+    <form id="form-gasto" novalidate>
+      <div class="grupo">
+        <div class="campo" id="campo-categoria">
+          <label for="categoria">Categoria</label>
+          <select id="categoria" name="categoria">
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Educação">Educação</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Vestuário">Vestuário</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+        <p class="erro" id="erro-categoria"></p>
+      </div>
+
+      <div class="grupo">
+        <div class="campo" id="campo-valor">
+          <label for="valor">Valor</label>
+          <input type="text" id="valor" name="valor" inputmode="numeric" autocomplete="off" value="R$ 0,00">
+        </div>
+        <p class="erro" id="erro-valor"></p>
+      </div>
+
+      <div class="grupo">
+        <div class="campo" id="campo-data">
+          <label for="data">Data</label>
+          <input type="date" id="data" name="data">
+        </div>
+        <p class="erro" id="erro-data"></p>
+      </div>
+
+      <div class="grupo">
+        <div class="campo" id="campo-descricao">
+          <label for="descricao">Descrição</label>
+          <input type="text" id="descricao" name="descricao" maxlength="60" autocomplete="off" placeholder="Ex.: almoço, mercado...">
+        </div>
+        <p class="erro" id="erro-descricao"></p>
+      </div>
+
+      <button type="submit" class="botao" id="botao-salvar">Salvar</button>
+    </form>
+
+    <p class="nota">O gasto será contabilizado no planejamento do mês.</p>
+  </main>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="cadastrodegastos.js"></script>
+</body>
+</html>
