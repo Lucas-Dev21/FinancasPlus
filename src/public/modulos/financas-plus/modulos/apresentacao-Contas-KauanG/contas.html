@@ -15,7 +15,7 @@
 </head>
 <body>
   <div class="app">
-    <header class="cabecalho">
+    <header class="cabecalho" id="cabecalho-lista">
       <p class="cabecalho-secao">Contas</p>
       <div class="cabecalho-linha">
         <h1 class="cabecalho-titulo">Contas e vencimentos</h1>
@@ -23,13 +23,16 @@
       </div>
     </header>
 
-    <main class="pagina">
+    <!-- Tela 1: lista de contas -->
+    <main class="pagina" id="tela-lista">
       <section class="resumo">
         <span>Total a pagar</span>
         <strong id="total-pendente">R$ 0,00</strong>
         <div class="barra" aria-hidden="true"><div class="barra-preenchida" id="barra"></div></div>
         <small id="resumo-texto"></small>
       </section>
+
+      <a href="#/adicionar" class="botao-principal" id="botao-adicionar" style="margin-top:14px">Adicionar conta</a>
 
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por status">
         <button type="button" class="filtro ativo" data-filtro="todas">Todas</button>
@@ -57,6 +60,55 @@
       <h2 class="subtitulo">Próximas contas</h2>
       <ul class="lista" id="lista-contas"></ul>
       <p class="vazio" id="mensagem-vazia" hidden>Nenhuma conta encontrada.</p>
+    </main>
+
+    <!-- Tela 2: formulário (adicionar / editar) -->
+    <main class="pagina" id="tela-form" hidden>
+      <div class="cabecalho-linha" style="margin-bottom:18px">
+        <a href="#/" class="voltar" aria-label="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <h2 class="cabecalho-titulo" id="titulo">Adicionar conta</h2>
+      </div>
+
+      <form id="form-conta" novalidate>
+        <div class="grupo">
+          <div class="campo" id="campo-nome">
+            <label for="nome">Nome da conta</label>
+            <input type="text" id="nome" name="nome" maxlength="60" autocomplete="off" placeholder="Ex.: Conta de luz">
+          </div>
+          <p class="erro" id="erro-nome"></p>
+        </div>
+
+        <div class="grupo">
+          <div class="campo" id="campo-valor">
+            <label for="valor">Valor</label>
+            <input type="text" id="valor" name="valor" inputmode="numeric" autocomplete="off" value="R$ 0,00">
+          </div>
+          <p class="erro" id="erro-valor"></p>
+        </div>
+
+        <div class="grupo">
+          <div class="campo" id="campo-data">
+            <label for="data">Vencimento</label>
+            <input type="date" id="data" name="data">
+          </div>
+          <p class="erro" id="erro-data"></p>
+        </div>
+
+        <div class="grupo">
+          <div class="campo" id="campo-status">
+            <label for="status">Situação</label>
+            <select id="status" name="status">
+              <option value="pendente">Pendente</option>
+              <option value="paga">Paga</option>
+            </select>
+          </div>
+          <p class="erro" id="erro-status"></p>
+        </div>
+
+        <button type="submit" class="botao-principal" id="botao-salvar">Salvar</button>
+      </form>
     </main>
 
     <nav class="navegacao-inferior" aria-label="Navegação principal">

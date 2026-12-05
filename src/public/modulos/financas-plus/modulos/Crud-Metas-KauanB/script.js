@@ -25,7 +25,7 @@ function salvarMetas(lista) {
 // Formato salvo -> formato usado nesta tela
 function paraGoal(meta, indice) {
   return {
-    indice, // posição na lista salva (usada para excluir)
+    indice, // posição na lista salva (usada para excluir e guardar dinheiro)
     name: (meta && meta.nome) || "Meta sem nome",
     saved: Number(meta && meta.valorAcumulado) || 0,
     target: Number(meta && meta.valorDesejado) || 0,
@@ -92,7 +92,7 @@ function renderGoals() {
         <span class="deadline"></span>
         <span class="goal-acoes">
           <button class="details-button delete-button" type="button">Excluir</button>
-          <button class="details-button" type="button">Detalhes ›</button>
+          <button class="details-button guardar-button" type="button">Guardar dinheiro</button>
         </span>
       </div>
     `;
@@ -109,14 +109,145 @@ function renderGoals() {
     card.querySelector(".delete-button").setAttribute("aria-label", `Excluir a meta ${goal.name}`);
     card.querySelector(".delete-button").addEventListener("click", () => excluirMeta(goal));
 
-    card.querySelector(".details-button:not(.delete-button)").addEventListener("click", () => {
-      const remaining = Math.max(0, goal.target - goal.saved);
-      showToast(`${goal.name}: faltam R$ ${formatMoney(remaining)} para alcançar sua meta.`);
-    });
+    card.querySelector(".guardar-button").addEventListener("click", () => abrirDeposito(goal.indice));
 
     goalsContainer.appendChild(card);
   });
 }
+
+/* ---------- Guardar dinheiro (depósitos na meta) ---------- */
+// Cada meta guarda a lista "depositos": [{ id, valor, data "AAAA-MM-DD" }].
+// O valorAcumulado = valor inicial da meta + soma dos depósitos.
+const modalDeposito = document.getElementById("modal-deposito");
+let metaDoDeposito = null; // posição da meta na lista salva
+
+const arredondar = (n) => Math.round(n * 100) / 100;
+
+function hojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function formatarData(iso) {
+  const [a, m, d] = String(iso).split("-");
+  return `${d}/${m}/${a}`;
+}
+
+function atualizarListaDeMetas() {
+  goals = lerMetas().map(paraGoal);
+  renderGoals();
+}
+
+function renderDeposito() {
+  const meta = lerMetas()[metaDoDeposito];
+  if (!meta) return;
+  const falta = Math.max(0, (Number(meta.valorDesejado) || 0) - (Number(meta.valorAcumulado) || 0));
+  document.getElementById("deposito-titulo").textContent = meta.nome;
+  document.getElementById("deposito-info").textContent =
+    `Guardado: R$ ${formatMoney(meta.valorAcumulado || 0)} de R$ ${formatMoney(meta.valorDesejado || 0)} · faltam R$ ${formatMoney(falta)}`;
+
+  const lista = document.getElementById("deposito-historico");
+  lista.replaceChildren();
+  const depositos = (Array.isArray(meta.depositos) ? meta.depositos : [])
+    .slice()
+    .sort((a, b) => String(b.data).localeCompare(String(a.data)));
+
+  if (!depositos.length) {
+    const vazio = document.createElement("li");
+    vazio.className = "vazio";
+    vazio.textContent = "Nenhum valor registrado ainda.";
+    lista.appendChild(vazio);
+    return;
+  }
+
+  depositos.forEach((dep) => {
+    const li = document.createElement("li");
+    const texto = document.createElement("span");
+    texto.textContent = `${formatarData(dep.data)} — R$ ${formatMoney(dep.valor)}`;
+    const remover = document.createElement("button");
+    remover.type = "button";
+    remover.className = "details-button delete-button";
+    remover.textContent = "Remover";
+    remover.setAttribute("aria-label", `Remover depósito de ${formatarData(dep.data)}`);
+    remover.addEventListener("click", () => removerDeposito(dep.id));
+    li.append(texto, remover);
+    lista.appendChild(li);
+  });
+}
+
+function abrirDeposito(indice) {
+  metaDoDeposito = indice;
+  document.getElementById("deposito-form").reset();
+  document.getElementById("deposito-data").value = hojeISO();
+  document.getElementById("deposito-data").max = hojeISO();
+  document.getElementById("deposito-erro").textContent = "";
+  renderDeposito();
+  modalDeposito.classList.add("open");
+  modalDeposito.setAttribute("aria-hidden", "false");
+  document.getElementById("deposito-valor").focus();
+}
+
+function fecharDeposito() {
+  modalDeposito.classList.remove("open");
+  modalDeposito.setAttribute("aria-hidden", "true");
+  metaDoDeposito = null;
+}
+
+function registrarDeposito(event) {
+  event.preventDefault();
+  const erro = document.getElementById("deposito-erro");
+  const valor = arredondar(Number(document.getElementById("deposito-valor").value));
+  const data = document.getElementById("deposito-data").value;
+
+  const lista = lerMetas();
+  const meta = lista[metaDoDeposito];
+  if (!meta) return;
+
+  const acumulado = Number(meta.valorAcumulado) || 0;
+  const desejado = Number(meta.valorDesejado) || 0;
+
+  if (!(valor > 0)) { erro.textContent = "Informe um valor maior que zero."; return; }
+  if (!data) { erro.textContent = "Informe a data."; return; }
+  if (data > hojeISO()) { erro.textContent = "A data não pode ser no futuro."; return; }
+  if (desejado > 0 && acumulado + valor > desejado + 0.001) {
+    erro.textContent = `Esse valor passa da meta. Faltam R$ ${formatMoney(Math.max(0, desejado - acumulado))}.`;
+    return;
+  }
+
+  meta.depositos = Array.isArray(meta.depositos) ? meta.depositos : [];
+  meta.depositos.push({ id: "dep-" + Date.now().toString(36), valor, data });
+  meta.valorAcumulado = arredondar(acumulado + valor);
+  salvarMetas(lista);
+
+  document.getElementById("deposito-form").reset();
+  document.getElementById("deposito-data").value = hojeISO();
+  erro.textContent = "";
+  renderDeposito();
+  atualizarListaDeMetas();
+  showToast(meta.valorAcumulado >= desejado && desejado > 0 ? "Parabéns, meta alcançada! 🎉" : "Valor registrado!");
+}
+
+function removerDeposito(idDeposito) {
+  if (!confirm("Deseja remover este valor da meta?")) return;
+  const lista = lerMetas();
+  const meta = lista[metaDoDeposito];
+  if (!meta || !Array.isArray(meta.depositos)) return;
+  const dep = meta.depositos.find((d) => d.id === idDeposito);
+  if (!dep) return;
+  meta.depositos = meta.depositos.filter((d) => d.id !== idDeposito);
+  meta.valorAcumulado = Math.max(0, arredondar((Number(meta.valorAcumulado) || 0) - dep.valor));
+  salvarMetas(lista);
+  renderDeposito();
+  atualizarListaDeMetas();
+  showToast("Valor removido.");
+}
+
+document.getElementById("deposito-form").addEventListener("submit", registrarDeposito);
+document.getElementById("fechar-deposito").addEventListener("click", fecharDeposito);
+modalDeposito.addEventListener("click", (e) => { if (e.target === modalDeposito) fecharDeposito(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modalDeposito.classList.contains("open")) fecharDeposito();
+});
 
 function excluirMeta(goal) {
   if (!confirm(`Deseja excluir a meta "${goal.name}"?`)) return;

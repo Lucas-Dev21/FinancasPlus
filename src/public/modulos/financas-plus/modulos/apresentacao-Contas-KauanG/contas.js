@@ -26,11 +26,24 @@ const campoOrdem = document.getElementById("ordem");
 const botoesFiltro = document.querySelectorAll(".filtro");
 const relogio = document.getElementById("relogio");
 const aviso = document.getElementById("aviso");
+const telaLista = document.getElementById("tela-lista");
+const telaForm = document.getElementById("tela-form");
+const cabecalhoLista = document.getElementById("cabecalho-lista");
+const formulario = document.getElementById("form-conta");
+const tituloForm = document.getElementById("titulo");
+const campoNome = document.getElementById("nome");
+const campoValor = document.getElementById("valor");
+const campoData = document.getElementById("data");
+const campoStatus = document.getElementById("status");
+const botaoSalvar = document.getElementById("botao-salvar");
 
 let contas = [];
 let feriados = {};
 let filtroAtual = "todas";
 let temporizadorAviso = null;
+let contaEdicao = null;
+let centavos = 0;
+let temporizadorForm = null;
 
 /* ---------- Utilitários ---------- */
 
@@ -232,8 +245,27 @@ function criarCard(conta, proximas) {
   const status = document.createElement("span");
   status.className = "status " + conta.status;
   status.textContent = conta.status === "paga" ? "Paga" : "Pendente";
+  const acoes = document.createElement("span");
+  acoes.className = "card-acoes";
+  const editar = document.createElement("a");
+  editar.className = "acao";
+  editar.href = "#/editar/" + encodeURIComponent(conta.id);
+  editar.setAttribute("aria-label", "Editar " + conta.nome);
+  editar.textContent = "✎";
+  const excluir = document.createElement("button");
+  excluir.type = "button";
+  excluir.className = "acao excluir";
+  excluir.setAttribute("aria-label", "Excluir " + conta.nome);
+  excluir.textContent = "×";
+  excluir.addEventListener("click", function () {
+    excluirConta(conta.id);
+  });
+  acoes.appendChild(editar);
+  acoes.appendChild(excluir);
+
   linhaTopo.appendChild(nome);
   linhaTopo.appendChild(status);
+  linhaTopo.appendChild(acoes);
 
   const detalhe = document.createElement("small");
   detalhe.className = "card-detalhe";
@@ -320,6 +352,173 @@ function mostrarAviso(texto) {
   }, 1800);
 }
 
+/* ---------- Criar, editar e excluir contas ---------- */
+
+function novoId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function buscarConta(id) {
+  return contas.find(function (c) {
+    return String(c.id) === String(id);
+  }) || null;
+}
+
+function excluirConta(id) {
+  const conta = buscarConta(id);
+  if (!conta || !window.confirm('Deseja excluir a conta "' + conta.nome + '"?')) {
+    return;
+  }
+  contas = contas.filter(function (c) {
+    return String(c.id) !== String(id);
+  });
+  salvarContas();
+  renderizar();
+  mostrarAviso("Conta excluída.");
+}
+
+function atualizarCampoValor() {
+  campoValor.value = formatarMoeda(centavos / 100);
+}
+
+campoValor.addEventListener("input", function () {
+  const digitos = campoValor.value.replace(/\D/g, "").slice(0, 11);
+  centavos = parseInt(digitos || "0", 10);
+  atualizarCampoValor();
+});
+
+campoValor.addEventListener("focus", function () {
+  window.setTimeout(function () {
+    const fim = campoValor.value.length;
+    campoValor.setSelectionRange(fim, fim);
+  }, 0);
+});
+
+function mostrarErro(nome, mensagem) {
+  document.getElementById("erro-" + nome).textContent = mensagem;
+  document.getElementById("campo-" + nome).classList.toggle("invalido", mensagem !== "");
+}
+
+function limparErros() {
+  ["nome", "valor", "data", "status"].forEach(function (nome) {
+    mostrarErro(nome, "");
+  });
+}
+
+function validar() {
+  limparErros();
+  let valido = true;
+
+  if (!campoNome.value.trim()) {
+    mostrarErro("nome", "Informe o nome da conta.");
+    valido = false;
+  }
+  if (centavos <= 0) {
+    mostrarErro("valor", "Informe um valor maior que zero.");
+    valido = false;
+  }
+  if (!campoData.value || isNaN(new Date(campoData.value + "T00:00:00").getTime())) {
+    mostrarErro("data", "Informe a data de vencimento.");
+    valido = false;
+  }
+  return valido;
+}
+
+["input", "change"].forEach(function (evento) {
+  formulario.addEventListener(evento, function (e) {
+    if (e.target.name) {
+      mostrarErro(e.target.name, "");
+    }
+  });
+});
+
+formulario.addEventListener("submit", function (evento) {
+  evento.preventDefault();
+
+  if (!validar()) {
+    const primeiro = document.querySelector(".campo.invalido input, .campo.invalido select");
+    if (primeiro) {
+      primeiro.focus();
+    }
+    return;
+  }
+
+  const dados = {
+    nome: campoNome.value.trim(),
+    valor: centavos / 100,
+    data: campoData.value,
+    status: campoStatus.value
+  };
+
+  if (contaEdicao) {
+    Object.assign(contaEdicao, dados);
+    mostrarAviso("Conta atualizada com sucesso!");
+  } else {
+    contas.push(Object.assign({ id: novoId() }, dados));
+    mostrarAviso("Conta salva com sucesso!");
+  }
+  salvarContas();
+  botaoSalvar.disabled = true;
+
+  // Pode ter entrado um ano novo: busca os feriados dele (sem travar a tela)
+  carregarFeriados().then(renderizar);
+
+  temporizadorForm = window.setTimeout(function () {
+    window.location.hash = "#/";
+  }, 900);
+});
+
+function abrirLista() {
+  window.clearTimeout(temporizadorForm);
+  telaForm.hidden = true;
+  telaLista.hidden = false;
+  cabecalhoLista.hidden = false;
+  document.title = "FINANÇAS+ - Contas e vencimentos";
+  renderizar();
+  window.scrollTo(0, 0);
+}
+
+function abrirFormulario(conta) {
+  window.clearTimeout(temporizadorForm);
+  contaEdicao = conta;
+  limparErros();
+
+  tituloForm.textContent = conta ? "Editar conta" : "Adicionar conta";
+  document.title = "FINANÇAS+ - " + tituloForm.textContent;
+
+  campoNome.value = conta ? conta.nome : "";
+  centavos = conta ? Math.round(Number(conta.valor) * 100) : 0;
+  campoData.value = conta ? conta.data : hojeISO();
+  campoStatus.value = conta ? conta.status : "pendente";
+
+  atualizarCampoValor();
+  botaoSalvar.disabled = false;
+  telaLista.hidden = true;
+  cabecalhoLista.hidden = true;
+  telaForm.hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function rotear() {
+  const hash = window.location.hash;
+  const edicao = /^#\/editar\/(.+)$/.exec(hash);
+
+  if (hash === "#/adicionar") {
+    abrirFormulario(null);
+  } else if (edicao) {
+    const conta = buscarConta(decodeURIComponent(edicao[1]));
+    if (conta) {
+      abrirFormulario(conta);
+    } else {
+      window.location.hash = "#/";
+    }
+  } else {
+    abrirLista();
+  }
+}
+
+window.addEventListener("hashchange", rotear);
+
 function alternarStatus(id) {
   const conta = contas.find(function (c) {
     return c.id === id;
@@ -360,7 +559,7 @@ window.addEventListener("DOMContentLoaded", async function () {
   }, 60000);
 
   contas = await carregarContas();
-  renderizar();
+  rotear();
 
   await carregarFeriados();
   renderizar();
