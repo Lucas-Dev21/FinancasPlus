@@ -1,6 +1,6 @@
 'use strict';
 
-const CHAVE_METAS = 'metas';
+const CHAVE_METAS = chaveDoUsuario('metas'); // separado por usuário
 const USAR_DADOS_DEMO = true; // grava os exemplos abaixo só se ainda não houver metas salvas
 // As metas criadas em "Criar nova meta" (Crud-Metas-KauanB) usam esta mesma chave e formato.
 
@@ -53,7 +53,7 @@ function criarElemento(tag, classe, texto) {
 /* ---------- Dados ---------- */
 
 function inicializarDadosDemo() {
-  if (!USAR_DADOS_DEMO) return;
+  if (!USAR_DADOS_DEMO || !ehContaDeTeste()) return; // contas novas começam sem metas
   try {
     if (localStorage.getItem(CHAVE_METAS) === null) {
       localStorage.setItem(CHAVE_METAS, JSON.stringify(METAS_DEMO));

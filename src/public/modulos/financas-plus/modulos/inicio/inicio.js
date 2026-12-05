@@ -28,7 +28,7 @@ function texto(id, valor) {
 }
 
 function resumoGastos() {
-  const gastos = lerLista('gastos');
+  const gastos = lerLista(chaveDoUsuario('gastos'));
   if (!gastos) {
     texto('inicio-gastos-texto', 'Nenhum gasto registrado ainda');
     return;
@@ -41,7 +41,7 @@ function resumoGastos() {
 }
 
 function resumoContas() {
-  const contas = lerLista('contas');
+  const contas = lerLista(chaveDoUsuario('contas'));
   if (!contas) {
     texto('inicio-contas-texto', 'Abra a tela de contas');
     return;
@@ -56,9 +56,9 @@ function resumoContas() {
 }
 
 function resumoMetas() {
-  const metas = lerLista('metas');
+  const metas = lerLista(chaveDoUsuario('metas'));
   if (!metas) {
-    texto('inicio-metas-texto', 'Abra a tela de metas');
+    texto('inicio-metas-texto', 'Nenhuma meta cadastrada ainda');
     return;
   }
   const concluidas = metas.filter((m) => Number(m.valorDesejado) > 0 && Number(m.valorAcumulado) >= Number(m.valorDesejado));

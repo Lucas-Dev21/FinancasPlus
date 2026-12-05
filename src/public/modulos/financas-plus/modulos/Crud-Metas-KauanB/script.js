@@ -7,7 +7,7 @@ const toast = document.getElementById("toast");
 
 // As metas ficam no localStorage, na mesma chave e formato da tela "Suas metas"
 // (Apresentacao-Metas-Maria): { id, nome, valorAcumulado, valorDesejado, prazo: "AAAA-MM-DD" }
-const CHAVE_METAS = "metas";
+const CHAVE_METAS = chaveDoUsuario("metas"); // separado por usuário
 
 function lerMetas() {
   try {

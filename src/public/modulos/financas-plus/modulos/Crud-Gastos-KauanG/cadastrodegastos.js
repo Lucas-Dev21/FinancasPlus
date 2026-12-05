@@ -1,4 +1,4 @@
-const CHAVE_GASTOS = "gastos";
+const CHAVE_GASTOS = chaveDoUsuario("gastos"); // separado por usuário
 
 function lerGastos() {
   try {

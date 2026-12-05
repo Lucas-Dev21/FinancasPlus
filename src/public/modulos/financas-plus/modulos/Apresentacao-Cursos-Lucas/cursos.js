@@ -191,10 +191,41 @@ function lerConcluidos() {
   }
 }
 
-function cursoConcluido(id) {
-  return (lerConcluidos()[usuarioCorrente.login] || []).includes(String(id));
+// Conclusão por módulo: { "<login>": { "<idDoCurso>": ["idModulo", ...] } }
+const CHAVE_MODULOS_CONCLUIDOS = 'modulos_concluidos';
+
+function lerModulosConcluidos() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE_MODULOS_CONCLUIDOS));
+    return dados && typeof dados === 'object' ? dados : {};
+  } catch {
+    return {};
+  }
 }
 
+function modulosFeitos(curso) {
+  const doUsuario = lerModulosConcluidos()[usuarioCorrente.login] || {};
+  return (doUsuario[String(curso.id)] || []).map(String);
+}
+
+function gravarModulosFeitos(curso, ids) {
+  const todos = lerModulosConcluidos();
+  todos[usuarioCorrente.login] = { ...(todos[usuarioCorrente.login] || {}), [String(curso.id)]: ids };
+  localStorage.setItem(CHAVE_MODULOS_CONCLUIDOS, JSON.stringify(todos));
+}
+
+function definirModulo(curso, moduloId, feito) {
+  const ids = new Set(modulosFeitos(curso));
+  if (feito) ids.add(String(moduloId)); else ids.delete(String(moduloId));
+  gravarModulosFeitos(curso, [...ids]);
+}
+
+// Marca ou desmarca todos os módulos de uma vez
+function definirTodosModulos(curso, feito) {
+  gravarModulosFeitos(curso, feito ? (curso.modulos || []).map((m) => String(m.id)) : []);
+}
+
+// Cursos sem módulos (exemplos) usam só a marcação do curso inteiro
 function definirConcluido(id, concluido) {
   const todos = lerConcluidos();
   const lista = new Set(todos[usuarioCorrente.login] || []);
@@ -203,9 +234,22 @@ function definirConcluido(id, concluido) {
   localStorage.setItem(CHAVE_CONCLUIDOS, JSON.stringify(todos));
 }
 
-// Curso concluído conta 100%; senão vale o progresso base do curso
+function totalModulosFeitos(curso) {
+  const feitos = modulosFeitos(curso);
+  return (curso.modulos || []).filter((m) => feitos.includes(String(m.id))).length;
+}
+
+function cursoConcluido(curso) {
+  const total = (curso.modulos || []).length;
+  if (total) return totalModulosFeitos(curso) === total;
+  return (lerConcluidos()[usuarioCorrente.login] || []).includes(String(curso.id));
+}
+
+// Com módulos: progresso = módulos concluídos / total. Sem módulos: 100% se concluído, senão o valor base
 function progressoDe(curso) {
-  return cursoConcluido(curso.id) ? 100 : curso.progresso;
+  const total = (curso.modulos || []).length;
+  if (total) return Math.round((totalModulosFeitos(curso) / total) * 100);
+  return cursoConcluido(curso) ? 100 : curso.progresso;
 }
 
 /* ---------- Tela do curso ---------- */
@@ -225,13 +269,18 @@ function abrirCurso(curso) {
   $('curso-descricao').textContent = curso.descricao;
 
   const modulos = curso.modulos || [];
+  const feitos = modulosFeitos(curso);
   $('curso-conteudo').innerHTML = modulos.length
-    ? modulos.map((m, i) => `
+    ? '<p class="curso-progresso" id="curso-progresso" aria-live="polite"></p>' + modulos.map((m, i) => `
         <section class="curso-modulo">
           <h3>Módulo ${i + 1}: ${escaparHTML(m.nome)}</h3>
           <ul>${(m.aulas || []).map((a) => `
             <li><strong>${escaparHTML(a.nome)}</strong> <small>(${escaparHTML(a.formato || 'Texto')})</small>
               <div>${conteudoDaAula(a.conteudo)}</div></li>`).join('')}</ul>
+          <label class="modulo-check">
+            <input type="checkbox" data-modulo="${escaparHTML(m.id)}" ${feitos.includes(String(m.id)) ? 'checked' : ''}>
+            Marcar módulo como concluído
+          </label>
         </section>`).join('')
     : '<p class="texto-suave">O conteúdo deste curso será liberado em breve.</p>';
 
@@ -240,7 +289,17 @@ function abrirCurso(curso) {
 }
 
 function atualizarBotaoConcluir() {
-  $('curso-concluir').textContent = cursoConcluido(cursoAberto.id) ? '✓ Concluído (desmarcar)' : 'Marcar como concluído';
+  const temModulos = (cursoAberto.modulos || []).length > 0;
+  const concluido = cursoConcluido(cursoAberto);
+  $('curso-concluir').textContent = temModulos
+    ? (concluido ? '✓ Tudo concluído (desmarcar)' : 'Concluir todos os módulos')
+    : (concluido ? '✓ Concluído (desmarcar)' : 'Marcar como concluído');
+
+  const info = $('curso-progresso');
+  if (info) {
+    const total = cursoAberto.modulos.length;
+    info.textContent = `Progresso: ${totalModulosFeitos(cursoAberto)} de ${total} módulo(s) concluído(s) (${progressoDe(cursoAberto)}%)`;
+  }
 }
 
 function nomeDaCategoria(id) {
@@ -264,13 +323,14 @@ function iconeDaCategoria(nome) {
 }
 
 function cursosPublicados() {
-  let lista;
+  // Cursos padrão (arquivo do projeto, iguais para todos) + cursos criados neste navegador pelo administrador
+  let lista = Array.isArray(window.CURSOS_PADRAO) ? [...window.CURSOS_PADRAO] : [];
   try {
-    lista = JSON.parse(localStorage.getItem(CHAVE_CURSOS_ADMIN) || '[]');
+    const doAdmin = JSON.parse(localStorage.getItem(CHAVE_CURSOS_ADMIN) || '[]');
+    if (Array.isArray(doAdmin)) lista = lista.concat(doAdmin);
   } catch {
-    return [];
+    /* dados do painel ilegíveis: segue só com os cursos padrão */
   }
-  if (!Array.isArray(lista)) return [];
 
   return lista
     .filter((c) => c && c.status === 'Publicado')
@@ -375,7 +435,7 @@ function renderizarListaCursos() {
           </div>
           <span class="progresso-texto">${curso.progresso}% concluído</span>
         </div>
-        <button type="button" class="btn-ver-curso">${curso.progresso === 100 && cursoConcluido(curso.id) ? 'Revisar' : 'Ver curso'}</button>
+        <button type="button" class="btn-ver-curso">${cursoConcluido(curso) ? 'Revisar' : 'Ver curso'}</button>
       </div>
     `;
 
@@ -406,7 +466,23 @@ function iniciarCursos() {
 
   $('curso-fechar').addEventListener('click', () => $('dialogo-curso').close());
   $('curso-concluir').addEventListener('click', () => {
-    definirConcluido(cursoAberto.id, !cursoConcluido(cursoAberto.id));
+    const concluir = !cursoConcluido(cursoAberto);
+    if ((cursoAberto.modulos || []).length) {
+      definirTodosModulos(cursoAberto, concluir);
+      // Atualiza as caixas de seleção já exibidas
+      document.querySelectorAll('#curso-conteudo input[data-modulo]').forEach((c) => { c.checked = concluir; });
+    } else {
+      definirConcluido(cursoAberto.id, concluir);
+    }
+    atualizarBotaoConcluir();
+    renderizarListaCursos();
+  });
+
+  // Marcar/desmarcar um módulo
+  $('curso-conteudo').addEventListener('change', (e) => {
+    const caixa = e.target.closest('input[data-modulo]');
+    if (!caixa) return;
+    definirModulo(cursoAberto, caixa.dataset.modulo, caixa.checked);
     atualizarBotaoConcluir();
     renderizarListaCursos();
   });

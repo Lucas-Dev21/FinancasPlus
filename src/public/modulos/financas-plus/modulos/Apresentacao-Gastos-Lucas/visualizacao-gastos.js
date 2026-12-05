@@ -8,7 +8,7 @@
    Aqui eles são convertidos para o formato desta tela (valores em CENTAVOS).
    ============================================================ */
 
-const CHAVE_LANCAMENTOS = 'gastos';   // mesma chave do cadastro de gastos
+const CHAVE_LANCAMENTOS = chaveDoUsuario('gastos');   // mesma chave do cadastro de gastos (separada por usuário)
 // Renda mensal informada no Início (em reais, por usuário); 0 se ainda não informada
 function receitaMensal() {
   const v = Number(localStorage.getItem('renda_mensal_' + (usuarioCorrente.login || '')));
@@ -177,7 +177,8 @@ function gravarExemplos() {
 function carregarDados() {
   // Só cria os exemplos se não houver nada salvo (não sobrescreve dados existentes)
   if (localStorage.getItem(CHAVE_LANCAMENTOS) === null) {
-    gravarExemplos();
+    if (ehContaDeTeste()) gravarExemplos();
+    else salvarLista(CHAVE_LANCAMENTOS, []); // conta nova começa sem gastos
   }
   estado.categorias = CATEGORIAS_EXEMPLO.filter(categoriaValida).map((c) => ({ ...c }));
   estado.lancamentos = (carregarLista(CHAVE_LANCAMENTOS) || []).map(paraLancamento).filter(lancamentoValido);

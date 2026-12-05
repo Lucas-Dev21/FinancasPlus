@@ -98,6 +98,17 @@ function addUser(nome, login, senha, email) {
   return '';
 }
 
+// Dados de cada usuário ficam em chaves separadas ("gastos:maria", "gastos:joao"),
+// senão todo mundo que usa o mesmo navegador veria e somaria os mesmos dados.
+function chaveDoUsuario(base) {
+  return base + ':' + (usuarioCorrente.login || 'anonimo');
+}
+
+// Contas de teste recebem dados de exemplo; contas novas começam vazias
+function ehContaDeTeste() {
+  return usuarioCorrente.login === 'admin' || usuarioCorrente.login === 'user';
+}
+
 function ehAdmin() {
   return usuarioCorrente.perfil === 'admin';
 }

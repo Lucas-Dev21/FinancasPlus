@@ -1,6 +1,6 @@
 // As contas ficam salvas no localStorage (igual às outras telas).
 // Formato salvo: { id, nome, valor (número), data ("AAAA-MM-DD"), status ("pendente" | "paga") }
-const CHAVE_CONTAS = "contas";
+const CHAVE_CONTAS = chaveDoUsuario("contas"); // separado por usuário
 const CHAVE_STATUS = "contas-status"; // usada pela versão antiga (com contas.json); só é lida para migrar
 const URL_FERIADOS = "https://brasilapi.com.br/api/feriados/v1/";
 
